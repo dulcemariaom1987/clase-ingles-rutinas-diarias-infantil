@@ -1,0 +1,1404 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4ff; min-height: 100vh; }
+
+  /* ===== COLORS ===== */
+  :root {
+    --pink: #ff6eb4; --pink-light: #ffe0f0; --pink-dark: #c4006a;
+    --blue: #4a90e2; --blue-light: #dceeff; --blue-dark: #1a5fa8;
+    --green: #3dc87a; --green-light: #d4f7e5; --green-dark: #1a7a47;
+    --orange: #ff8c42; --orange-light: #ffe8d4; --orange-dark: #b85a10;
+    --purple: #9b59b6; --purple-light: #eedcff; --purple-dark: #5a1a8a;
+    --yellow: #f7c948; --yellow-light: #fffbd0; --yellow-dark: #a07000;
+    --teal: #1abc9c; --teal-light: #d0fff4; --teal-dark: #0e7a5e;
+    --red: #e74c3c; --red-light: #fde8e6; --red-dark: #8b0000;
+  }
+
+  /* ===== LAYOUT ===== */
+  .page { display: none; padding: 0; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== TOP NAV ===== */
+  .top-nav {
+    background: linear-gradient(90deg, #7c3aed, #ec4899);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-nav .logo { color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+  .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    background: rgba(255,255,255,0.18); color: #fff; border: 1.5px solid rgba(255,255,255,0.4);
+    border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.38); }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #667eea 0%, #f093fb 50%, #f5576c 100%);
+    padding: 32px 20px 24px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-title { font-size: clamp(22px, 5vw, 40px); font-weight: 900; text-shadow: 2px 3px 0 rgba(0,0,0,0.2); margin-bottom: 6px; }
+  .hero-sub { font-size: 15px; opacity: 0.92; margin-bottom: 12px; }
+  .bounce { animation: bounce 1.4s infinite; display: inline-block; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .star-row { font-size: 22px; letter-spacing: 4px; }
+
+  /* ===== SECTION CARDS ===== */
+  .section-container { padding: 18px 12px; max-width: 900px; margin: 0 auto; }
+  .section-title {
+    font-size: 20px; font-weight: 900; color: #7c3aed;
+    border-left: 5px solid #ec4899; padding-left: 12px;
+    margin-bottom: 14px; margin-top: 8px;
+  }
+  .card {
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.1);
+    padding: 18px 16px; margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-icon { font-size: 26px; }
+  .card-title { font-size: 16px; font-weight: 800; color: #5b21b6; }
+
+  /* ===== VOCAB GRID ===== */
+  .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .vocab-card {
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
+    border-radius: 14px; padding: 12px 10px;
+    text-align: center; cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s, border-color 0.15s;
+    position: relative;
+  }
+  .vocab-card:hover { transform: translateY(-3px) scale(1.04); border-color: #9b59b6; }
+  .vocab-emoji { font-size: 30px; margin-bottom: 5px; display: block; }
+  .vocab-eng { font-size: 13px; font-weight: 900; color: #5b21b6; margin-bottom: 2px; }
+  .vocab-esp { font-size: 11px; color: #7c3aed; }
+  .vocab-play-btn {
+    background: #ec4899; color: #fff; border: none;
+    border-radius: 50%; width: 28px; height: 28px; font-size: 12px;
+    cursor: pointer; margin-top: 6px; transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vocab-play-btn:hover { background: #be185d; }
+  .playing { animation: pulse 0.5s ease; border-color: #ec4899 !important; }
+  @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.08)} 100%{transform:scale(1)} }
+
+  /* ===== EXAMPLES SECTION ===== */
+  .example-row {
+    background: var(--blue-light); border-radius: 12px; padding: 10px 14px;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+    border-left: 4px solid var(--blue);
+  }
+  .example-row .emoji-big { font-size: 22px; }
+  .example-eng { font-size: 14px; font-weight: 800; color: #1a5fa8; }
+  .example-esp { font-size: 12px; color: #4a90e2; margin-top: 1px; }
+  .play-mini {
+    background: var(--blue); color: #fff; border: none; border-radius: 50%;
+    width: 26px; height: 26px; font-size: 11px; cursor: pointer; margin-left: auto;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .play-mini:hover { background: var(--blue-dark); }
+
+  /* ===== GAMES ===== */
+  .game-card {
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 6px 24px rgba(124,58,237,0.13);
+    padding: 20px 16px; margin-bottom: 18px;
+  }
+  .game-badge {
+    display: inline-block; padding: 3px 14px;
+    border-radius: 20px; font-size: 11px; font-weight: 800;
+    margin-bottom: 10px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-pink { background: #fce7f3; color: #be185d; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-orange { background: #ffedd5; color: #c2410c; }
+  .badge-purple { background: #ede9fe; color: #6d28d9; }
+  .badge-teal { background: #ccfbf1; color: #0f766e; }
+  .badge-yellow { background: #fef9c3; color: #a16207; }
+
+  .game-title { font-size: 19px; font-weight: 900; color: #1e1b4b; margin-bottom: 4px; }
+  .game-desc { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+  .game-instructions {
+    background: #f5f3ff; border-radius: 12px; padding: 10px 14px;
+    font-size: 12px; color: #6d28d9; margin-bottom: 14px;
+    border-left: 3px solid #7c3aed;
+  }
+
+  /* Game 1 - Match */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .match-col { display: flex; flex-direction: column; gap: 7px; }
+  .match-item {
+    padding: 9px 12px; border-radius: 12px; cursor: pointer;
+    font-size: 13px; font-weight: 700; border: 2px solid transparent;
+    transition: all 0.18s; user-select: none; text-align: center;
+  }
+  .match-eng { background: #ede9fe; color: #5b21b6; }
+  .match-esp { background: #fce7f3; color: #be185d; }
+  .match-item:hover { transform: scale(1.04); }
+  .match-item.selected { border-color: #7c3aed; transform: scale(1.06); box-shadow: 0 0 0 3px rgba(124,58,237,0.3); }
+  .match-item.correct { background: #dcfce7; color: #166534; border-color: #22c55e; }
+  .match-item.wrong { background: #fee2e2; color: #991b1b; border-color: #ef4444; animation: shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .score-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .score-label { font-size: 13px; font-weight: 700; color: #7c3aed; }
+
+  /* Game 2 - Bubble pop */
+  .bubble-container {
+    min-height: 180px; background: linear-gradient(135deg, #e0f2fe, #f0fdf4);
+    border-radius: 14px; padding: 14px; position: relative; overflow: hidden;
+    display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start;
+  }
+  .bubble {
+    padding: 9px 16px; border-radius: 30px; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: transform 0.2s, opacity 0.3s;
+    animation: floatBubble 3s ease-in-out infinite;
+    border: 2px solid rgba(255,255,255,0.6);
+  }
+  .bubble:nth-child(odd) { animation-delay: 0.5s; }
+  .bubble:nth-child(3n) { animation-delay: 1s; }
+  @keyframes floatBubble { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .bubble:hover { transform: scale(1.12) !important; }
+  .bubble.popped { opacity: 0; transform: scale(1.6) !important; pointer-events: none; }
+  .target-phrase {
+    background: linear-gradient(90deg,#7c3aed,#ec4899);
+    color: #fff; border-radius: 12px; padding: 10px 16px;
+    font-size: 15px; font-weight: 800; margin-bottom: 12px; text-align: center;
+  }
+
+  /* Game 3 - Fill blanks */
+  .blank-sentence {
+    background: #f5f3ff; border-radius: 12px; padding: 12px 14px;
+    margin-bottom: 10px; font-size: 14px; line-height: 2;
+  }
+  .blank-sentence .sentence-num { font-weight: 900; color: #7c3aed; margin-right: 6px; }
+  .blank-input {
+    display: inline-block; border: none; border-bottom: 2.5px solid #7c3aed;
+    background: transparent; width: 110px; font-size: 14px; font-weight: 700;
+    color: #1e1b4b; padding: 2px 6px; outline: none; text-align: center;
+    border-radius: 0;
+  }
+  .blank-input:focus { border-bottom-color: #ec4899; background: rgba(236,72,153,0.06); border-radius: 4px 4px 0 0; }
+  .blank-input.correct-input { border-bottom-color: #22c55e; background: #f0fdf4; color: #166534; }
+  .blank-input.wrong-input { border-bottom-color: #ef4444; background: #fef2f2; }
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0;
+    padding: 10px; background: #ede9fe; border-radius: 12px;
+  }
+  .word-chip {
+    background: #7c3aed; color: #fff; padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s;
+    user-select: none;
+  }
+  .word-chip:hover { background: #6d28d9; }
+  .word-chip.used { background: #d1d5db; color: #6b7280; cursor: default; text-decoration: line-through; }
+
+  /* Game 4 - Sort the day */
+  .sort-list { list-style: none; }
+  .sort-item {
+    background: #fff; border: 2px solid #e5e7eb; border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 7px; cursor: grab;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 700; color: #1e1b4b;
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .sort-item:hover { box-shadow: 0 4px 12px rgba(124,58,237,0.18); border-color: #7c3aed; }
+  .sort-item.dragging { opacity: 0.5; border-style: dashed; }
+  .sort-emoji { font-size: 20px; }
+  .sort-number {
+    width: 24px; height: 24px; border-radius: 50%; background: #ede9fe;
+    color: #7c3aed; font-size: 12px; font-weight: 900; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* Game 5 - True/False */
+  .tf-card {
+    background: linear-gradient(135deg, #f0f9ff, #fdf4ff);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    border: 1.5px solid #e0e7ff;
+  }
+  .tf-question { font-size: 14px; font-weight: 700; color: #1e1b4b; margin-bottom: 10px; }
+  .tf-sentence { font-size: 16px; font-weight: 900; color: #7c3aed; margin-bottom: 10px; font-style: italic; }
+  .tf-btns { display: flex; gap: 10px; }
+  .tf-btn {
+    flex: 1; padding: 9px; border-radius: 12px; border: 2px solid transparent;
+    font-size: 14px; font-weight: 800; cursor: pointer; transition: all 0.18s;
+  }
+  .tf-true { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .tf-false { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .tf-btn:hover { transform: scale(1.04); }
+  .tf-btn.answered-correct { background: #22c55e; color: #fff; border-color: #16a34a; }
+  .tf-btn.answered-wrong { background: #ef4444; color: #fff; border-color: #dc2626; }
+  .tf-btn.answered-dim { opacity: 0.4; }
+  .tf-feedback { font-size: 12px; margin-top: 7px; font-weight: 700; border-radius: 8px; padding: 5px 10px; }
+  .tf-feedback.good { background: #dcfce7; color: #166534; }
+  .tf-feedback.bad { background: #fee2e2; color: #991b1b; }
+
+  /* Game 6 - Multiple choice */
+  .mc-question-block { background: #f5f3ff; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .mc-q { font-size: 14px; font-weight: 800; color: #5b21b6; margin-bottom: 10px; }
+  .mc-img { font-size: 28px; margin-bottom: 6px; }
+  .mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mc-opt {
+    background: #fff; border: 2px solid #e5e7eb; border-radius: 10px;
+    padding: 9px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #374151; transition: all 0.15s; text-align: center;
+  }
+  .mc-opt:hover { border-color: #7c3aed; color: #7c3aed; background: #f5f3ff; }
+  .mc-opt.mc-correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .mc-opt.mc-wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+
+  /* Game 7 - Writing */
+  .writing-prompt {
+    background: linear-gradient(135deg, #fef3c7, #fce7f3);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .writing-prompt .prompt-emoji { font-size: 32px; text-align: center; display: block; margin-bottom: 6px; }
+  .writing-prompt .prompt-text { font-size: 13px; font-weight: 700; color: #92400e; text-align: center; margin-bottom: 8px; }
+  .writing-textarea {
+    width: 100%; border: 2px solid #d1d5db; border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit;
+    resize: vertical; min-height: 70px; color: #1e1b4b; outline: none;
+    transition: border-color 0.2s;
+  }
+  .writing-textarea:focus { border-color: #7c3aed; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 30px; border: none;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: all 0.18s; text-decoration: none;
+  }
+  .btn-primary { background: linear-gradient(90deg,#7c3aed,#ec4899); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-2px); }
+  .btn-green { background: #22c55e; color: #fff; }
+  .btn-green:hover { background: #16a34a; }
+  .btn-orange { background: #f97316; color: #fff; }
+  .btn-orange:hover { background: #ea580c; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  /* Progress stars */
+  .stars-row { display: flex; gap: 4px; justify-content: center; margin: 8px 0; }
+  .star { font-size: 20px; opacity: 0.25; transition: all 0.3s; }
+  .star.lit { opacity: 1; transform: scale(1.2); animation: starPop 0.4s; }
+  @keyframes starPop { 0%{transform:scale(0.5)} 60%{transform:scale(1.4)} 100%{transform:scale(1.2)} }
+
+  /* Celebration */
+  .celebration {
+    display: none; background: linear-gradient(135deg,#7c3aed,#ec4899);
+    color: #fff; border-radius: 16px; padding: 16px; text-align: center;
+    margin-top: 12px; animation: celebIn 0.5s;
+  }
+  .celebration.show { display: block; }
+  @keyframes celebIn { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+  .celebration h3 { font-size: 18px; margin-bottom: 4px; }
+
+  /* Timer */
+  .timer-bar {
+    background: #ede9fe; border-radius: 8px; height: 8px; margin-top: 8px; overflow: hidden;
+  }
+  .timer-fill { height: 100%; background: linear-gradient(90deg,#7c3aed,#ec4899); border-radius: 8px; transition: width 1s linear; }
+
+  /* Tabs */
+  .tab-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 7px 16px; border-radius: 20px; border: 2px solid #e5e7eb;
+    background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; color: #6b7280;
+    transition: all 0.15s;
+  }
+  .tab-btn.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Progress sidebar replaced with inline score */
+  .score-display {
+    background: linear-gradient(90deg,#ede9fe,#fce7f3);
+    border-radius: 12px; padding: 8px 14px;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .score-num { font-size: 22px; font-weight: 900; color: #7c3aed; }
+  .score-txt { font-size: 13px; color: #6d28d9; font-weight: 700; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .vocab-grid { grid-template-columns: repeat(2, 1fr); }
+    .match-grid { grid-template-columns: 1fr; }
+    .mc-options { grid-template-columns: 1fr; }
+  }
+
+  /* Alphabet pronunciation tip */
+  .pro-tip {
+    background: #fef9c3; border-radius: 12px; padding: 10px 14px;
+    border-left: 4px solid #f7c948; font-size: 12px; color: #78350f; margin-bottom: 12px;
+  }
+
+  .section-divider { height: 4px; background: linear-gradient(90deg,#7c3aed,#ec4899,#f97316); border-radius: 4px; margin: 20px 0; }
+
+  /* Image placeholder with emoji */
+  .img-placeholder {
+    background: linear-gradient(135deg,#ede9fe,#fce7f3);
+    border-radius: 14px; padding: 20px; text-align: center; font-size: 48px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <div class="logo">🌟 English Fun!</div>
+  <div class="nav-btns">
+    <button class="nav-btn active" onclick="showPage('home')">🏠 Inicio</button>
+    <button class="nav-btn" onclick="showPage('vocab')">📚 Vocabulario</button>
+    <button class="nav-btn" onclick="showPage('games')">🎮 Juegos</button>
+    <button class="nav-btn" onclick="showPage('writing')">✏️ Escribir</button>
+    <button class="nav-btn" onclick="showPage('final')">🏆 Mi Resultado</button>
+  </div>
+</div>
+
+<!-- ============================================================ HOME ============================================================ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div style="font-size:56px; margin-bottom:8px;" class="bounce">🚌</div>
+    <div class="hero-title">Daily Routines!</div>
+    <div style="font-size:14px;opacity:0.85;margin-bottom:4px;">Rutinas Diarias en Inglés</div>
+    <div class="hero-sub">¡Bienvenido/a! Hoy aprenderemos sobre las actividades que hacemos todos los días 🌞</div>
+    <div class="star-row">⭐ ⭐ ⭐ ⭐ ⭐</div>
+  </div>
+
+  <div class="section-container">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">📋</span>
+        <div class="card-title">¿Qué aprenderemos hoy?</div>
+      </div>
+      <div style="font-size:13px;color:#374151;line-height:1.8;">
+        Hoy aprenderemos <strong style="color:#7c3aed;">12 expresiones en inglés</strong> sobre las rutinas del día. Vamos a aprender cómo decir en inglés lo que hacemos desde que nos levantamos por la mañana hasta que nos vamos a dormir. 🌅🌙
+      </div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px;">
+        <span style="background:#ede9fe;color:#5b21b6;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">📚 12 expresiones nuevas</span>
+        <span style="background:#fce7f3;color:#be185d;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">🎮 7 juegos divertidos</span>
+        <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">🔊 Pronunciación con audio</span>
+        <span style="background:#fef9c3;color:#a16207;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">✏️ Práctica de escritura</span>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">
+      <div class="card-header">
+        <span class="card-icon">💡</span>
+        <div class="card-title" style="color:#166534;">¿Sabías que...?</div>
+      </div>
+      <div style="font-size:13px;color:#166534;line-height:1.7;">
+        En inglés usamos palabras especiales llamadas <strong>verbos</strong> para describir las acciones de nuestra rutina. ¡Hoy aprenderás 12 verbos súper importantes! Cada vez que presiones el botón 🔊 escucharás cómo se pronuncia en inglés americano.
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;">
+      <div style="font-size:36px;margin-bottom:6px;">🎯</div>
+      <div style="font-size:15px;font-weight:800;color:#7c3aed;margin-bottom:14px;">¡Comencemos la clase!</div>
+      <button class="btn btn-primary" onclick="showPage('vocab')">📚 Ir al Vocabulario →</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🕐</span><div class="card-title">Estructura de la clase (60 minutos)</div></div>
+      <div style="font-size:13px;color:#374151;">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+          <span style="background:#7c3aed;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0;">0-10 min</span>
+          <span>📚 Vocabulario: aprender las 12 expresiones</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+          <span style="background:#ec4899;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0;">10-20 min</span>
+          <span>🎮 Juego 1 y 2: Relacionar y Atrapar burbujas</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+          <span style="background:#f97316;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0;">20-35 min</span>
+          <span>🎮 Juego 3 y 4: Completar frases y Ordenar el día</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f3f4f6;">
+          <span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0;">35-50 min</span>
+          <span>🎮 Juego 5, 6 y 7: Verdadero/Falso, Selección y Rompecabezas</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+          <span style="background:#9b59b6;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0;">50-60 min</span>
+          <span>✏️ Escritura libre + Resultado final</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ VOCAB ============================================================ -->
+<div id="page-vocab" class="page">
+  <div style="background:linear-gradient(90deg,#7c3aed,#4a90e2);padding:20px 16px;color:#fff;text-align:center;">
+    <div style="font-size:32px;margin-bottom:6px;">📚</div>
+    <div style="font-size:20px;font-weight:900;">Vocabulario: Daily Routines</div>
+    <div style="font-size:13px;opacity:0.88;margin-top:4px;">Haz clic en 🔊 para escuchar la pronunciación en inglés</div>
+  </div>
+
+  <div class="section-container">
+    <div class="pro-tip">
+      💡 <strong>Consejo:</strong> Escucha la pronunciación varias veces. ¡Repite en voz alta después de escuchar!
+    </div>
+
+    <div class="vocab-grid" id="vocabGrid"></div>
+
+    <div class="section-divider"></div>
+
+    <div class="section-title">📖 Ejemplos en oraciones</div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🌞</span><div class="card-title">Por la mañana — In the morning</div></div>
+      <div id="examplesMorning"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🌤️</span><div class="card-title">Durante el día — During the day</div></div>
+      <div id="examplesDay"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🌙</span><div class="card-title">Por la noche — At night</div></div>
+      <div id="examplesNight"></div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;">
+      <button class="btn btn-primary" onclick="showPage('games')">🎮 ¡A jugar! →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ GAMES ============================================================ -->
+<div id="page-games" class="page">
+  <div style="background:linear-gradient(90deg,#ec4899,#f97316);padding:20px 16px;color:#fff;text-align:center;">
+    <div style="font-size:32px;margin-bottom:6px;">🎮</div>
+    <div style="font-size:20px;font-weight:900;">¡Hora de Jugar y Practicar!</div>
+    <div style="font-size:13px;opacity:0.88;margin-top:4px;">7 juegos para practicar tu vocabulario</div>
+  </div>
+
+  <div class="section-container">
+    <div class="score-display">
+      <div class="score-num" id="totalScore">0</div>
+      <div><div class="score-txt">puntos totales</div><div class="stars-row" id="totalStars">
+        <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+      </div></div>
+    </div>
+
+    <!-- GAME 1: MATCH -->
+    <div class="game-card">
+      <div class="game-badge badge-pink">Juego 1</div>
+      <div class="game-title">🔗 ¡Conecta el par!</div>
+      <div class="game-desc">Relaciona cada expresión en inglés con su significado en español.</div>
+      <div class="game-instructions">📌 Instrucciones: Haz clic en una expresión en inglés (morado) y luego en su traducción en español (rosado). Si es correcto ¡verás verde! Si no, intenta de nuevo.</div>
+      <div class="match-grid">
+        <div class="match-col" id="matchEngCol"></div>
+        <div class="match-col" id="matchEspCol"></div>
+      </div>
+      <div class="score-bar">
+        <div class="score-label">Puntos: <span id="matchScore">0</span>/6</div>
+        <button class="btn btn-sm btn-orange" onclick="resetMatch()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- GAME 2: BUBBLE POP -->
+    <div class="game-card">
+      <div class="game-badge badge-blue">Juego 2</div>
+      <div class="game-title">🫧 ¡Revienta la burbuja!</div>
+      <div class="game-desc">Lee la traducción en español y revienta la burbuja con la expresión correcta en inglés.</div>
+      <div class="game-instructions">📌 Instrucciones: Lee qué palabra debes encontrar (en la caja morada). Busca la burbuja correcta y haz clic en ella. ¡Las burbujas flotan!</div>
+      <div class="target-phrase" id="bubbleTarget">Cargando...</div>
+      <div class="bubble-container" id="bubbleContainer"></div>
+      <div class="score-bar" style="margin-top:10px;">
+        <div class="score-label">Puntos: <span id="bubbleScore">0</span>/6</div>
+        <button class="btn btn-sm btn-orange" onclick="resetBubble()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- GAME 3: FILL BLANKS -->
+    <div class="game-card">
+      <div class="game-badge badge-green">Juego 3</div>
+      <div class="game-title">✏️ ¡Completa la oración!</div>
+      <div class="game-desc">Escribe la expresión correcta en el espacio en blanco. Usa el banco de palabras.</div>
+      <div class="game-instructions">📌 Instrucciones: Lee la oración en español para entenderla. Luego escribe la expresión en inglés en el espacio vacío. Puedes usar el banco de palabras como ayuda. Haz clic en "Verificar" cuando termines.</div>
+      <div class="word-bank" id="fillWordBank"></div>
+      <div id="fillSentences"></div>
+      <button class="btn btn-green btn-sm" style="margin-top:8px;" onclick="checkFill()">✅ Verificar respuestas</button>
+      <button class="btn btn-sm btn-orange" style="margin-top:8px;" onclick="resetFill()">🔄 Reiniciar</button>
+      <div id="fillResult" style="margin-top:8px;font-size:13px;font-weight:700;color:#7c3aed;"></div>
+    </div>
+
+    <!-- GAME 4: SORT -->
+    <div class="game-card">
+      <div class="game-badge badge-orange">Juego 4</div>
+      <div class="game-title">📅 ¡Ordena el día!</div>
+      <div class="game-desc">Arrastra y ordena las rutinas diarias en el orden correcto, desde la mañana hasta la noche.</div>
+      <div class="game-instructions">📌 Instrucciones: Las actividades están desordenadas. Arrastra cada tarjeta y colócala en el orden correcto del día. ¿Qué hacemos primero al despertar? ¿Y lo último antes de dormir?</div>
+      <ul class="sort-list" id="sortList"></ul>
+      <button class="btn btn-green btn-sm" onclick="checkSort()">✅ Verificar orden</button>
+      <button class="btn btn-sm btn-orange" onclick="resetSort()">🔄 Mezclar de nuevo</button>
+      <div id="sortResult" style="margin-top:8px;font-size:13px;font-weight:700;color:#7c3aed;"></div>
+    </div>
+
+    <!-- GAME 5: TRUE/FALSE -->
+    <div class="game-card">
+      <div class="game-badge badge-purple">Juego 5</div>
+      <div class="game-title">✅❌ ¡Verdadero o Falso!</div>
+      <div class="game-desc">Lee la oración en inglés y decide si es verdadera (TRUE) o falsa (FALSE).</div>
+      <div class="game-instructions">📌 Instrucciones: Cada oración describe una rutina. Piensa si tiene sentido o no. Presiona TRUE si es correcto o FALSE si no lo es.</div>
+      <div id="tfCards"></div>
+      <div class="score-bar" style="margin-top:6px;">
+        <div class="score-label">Puntos: <span id="tfScore">0</span>/6</div>
+        <button class="btn btn-sm btn-orange" onclick="resetTF()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- GAME 6: MULTIPLE CHOICE -->
+    <div class="game-card">
+      <div class="game-badge badge-teal">Juego 6</div>
+      <div class="game-title">🖼️ ¿Qué está haciendo?</div>
+      <div class="game-desc">Observa la imagen (emoji) y elige la expresión correcta en inglés.</div>
+      <div class="game-instructions">📌 Instrucciones: Mira el emoji que muestra la acción. Lee las cuatro opciones y selecciona la respuesta correcta en inglés.</div>
+      <div id="mcCards"></div>
+      <div class="score-bar" style="margin-top:6px;">
+        <div class="score-label">Puntos: <span id="mcScore">0</span>/6</div>
+        <button class="btn btn-sm btn-orange" onclick="resetMC()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- GAME 7: WORD SCRAMBLE -->
+    <div class="game-card">
+      <div class="game-badge badge-yellow">Juego 7</div>
+      <div class="game-title">🔤 ¡Descifra la palabra!</div>
+      <div class="game-desc">Las letras están desordenadas. ¡Forma la expresión en inglés correcta!</div>
+      <div class="game-instructions">📌 Instrucciones: Verás letras mezcladas y una pista en español. Escribe la expresión correcta en inglés en el cuadro. Haz clic en "Verificar" para saber si está bien.</div>
+      <div id="scrambleCards"></div>
+      <div class="score-bar" style="margin-top:6px;">
+        <div class="score-label">Puntos: <span id="scrambleScore">0</span>/6</div>
+        <button class="btn btn-sm btn-orange" onclick="resetScramble()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;">
+      <button class="btn btn-primary" onclick="showPage('writing')">✏️ Ir a Escritura →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ WRITING ============================================================ -->
+<div id="page-writing" class="page">
+  <div style="background:linear-gradient(90deg,#f97316,#f7c948);padding:20px 16px;color:#fff;text-align:center;">
+    <div style="font-size:32px;margin-bottom:6px;">✏️</div>
+    <div style="font-size:20px;font-weight:900;">Práctica de Escritura</div>
+    <div style="font-size:13px;opacity:0.88;margin-top:4px;">¡Escribe tus propias oraciones en inglés!</div>
+  </div>
+
+  <div class="section-container">
+    <div class="pro-tip">
+      💡 <strong>Recuerda:</strong> No hay respuestas malas aquí. ¡Lo importante es intentarlo! Usa el vocabulario que aprendiste.
+    </div>
+
+    <!-- Writing activity 1 -->
+    <div class="game-card">
+      <div class="game-badge badge-orange">Actividad 1</div>
+      <div class="game-title">📝 Mi rutina de la mañana</div>
+      <div class="game-desc">Escribe en inglés qué haces por la mañana. Usa las expresiones del vocabulario.</div>
+      <div class="writing-prompt">
+        <span class="prompt-emoji">🌅</span>
+        <div class="prompt-text">¿Qué haces tú por la mañana? Escribe al menos 3 oraciones en inglés. Ejemplo: <em style="color:#b45309;">"I wake up at 7:00."</em></div>
+      </div>
+      <textarea class="writing-textarea" placeholder="Escribe aquí tus oraciones en inglés... 🖊️
+
+Ejemplo:
+I wake up at 7:00.
+I have a shower.
+I get dressed..."></textarea>
+    </div>
+
+    <!-- Writing activity 2 -->
+    <div class="game-card">
+      <div class="game-badge badge-pink">Actividad 2</div>
+      <div class="game-title">📝 Mi rutina completa</div>
+      <div class="game-desc">Describe tu día completo usando las expresiones aprendidas. ¡Intenta usar el mayor número posible!</div>
+      <div class="writing-prompt">
+        <span class="prompt-emoji">📅</span>
+        <div class="prompt-text">Escribe tu rutina diaria completa, desde que te despiertas hasta que te vas a dormir. Usa las expresiones en inglés.</div>
+      </div>
+      <textarea class="writing-textarea" style="min-height:120px;" placeholder="Escribe aquí tu rutina completa... 📖
+
+In the morning...
+I wake up at _____.
+I _____.
+I _____.
+
+During the day...
+I _____.
+I _____.
+
+At night...
+I _____.
+I go to bed at _____."></textarea>
+    </div>
+
+    <!-- Writing activity 3 -->
+    <div class="game-card">
+      <div class="game-badge badge-purple">Actividad 3</div>
+      <div class="game-title">📝 La rutina de mi personaje favorito</div>
+      <div class="game-desc">¡Imagina la rutina diaria de tu personaje favorito (un superhéroe, una princesa, un dinosaurio...) y escríbela en inglés!</div>
+      <div class="writing-prompt">
+        <span class="prompt-emoji">🦸</span>
+        <div class="prompt-text">¿Cuál es la rutina de tu personaje favorito? ¡Sé creativo/a! Puedes inventar cosas divertidas.</div>
+      </div>
+      <textarea class="writing-textarea" style="min-height:100px;" placeholder="Mi personaje favorito es: _____________
+
+Su rutina:
+He/She wakes up at _____.
+He/She _____.
+He/She _____.
+He/She goes to bed at _____."></textarea>
+    </div>
+
+    <!-- Translate activity -->
+    <div class="game-card">
+      <div class="game-badge badge-teal">Actividad 4</div>
+      <div class="game-title">🔄 ¡Traduce al inglés!</div>
+      <div class="game-desc">Traduce estas oraciones del español al inglés.</div>
+      <div id="translateExercises"></div>
+    </div>
+
+    <!-- Sentence construction -->
+    <div class="game-card">
+      <div class="game-badge badge-green">Actividad 5</div>
+      <div class="game-title">🏗️ ¡Construye la oración!</div>
+      <div class="game-desc">Une las palabras para formar oraciones correctas en inglés.</div>
+      <div id="buildSentences"></div>
+      <button class="btn btn-green btn-sm" style="margin-top:8px;" onclick="checkBuild()">✅ Verificar</button>
+      <div id="buildResult" style="margin-top:8px;font-size:13px;font-weight:700;color:#7c3aed;"></div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;">
+      <button class="btn btn-primary" onclick="showPage('final')">🏆 Ver mi resultado →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ FINAL ============================================================ -->
+<div id="page-final" class="page">
+  <div style="background:linear-gradient(135deg,#7c3aed,#ec4899,#f97316);padding:32px 20px;color:#fff;text-align:center;">
+    <div style="font-size:56px;margin-bottom:8px;" class="bounce">🏆</div>
+    <div style="font-size:24px;font-weight:900;margin-bottom:4px;">¡Clase Terminada!</div>
+    <div style="font-size:14px;opacity:0.9;">¡Felicitaciones! Completaste la clase de Daily Routines</div>
+  </div>
+
+  <div class="section-container">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,#fef9c3,#fce7f3);">
+      <div style="font-size:42px;margin-bottom:6px;" id="finalEmoji">⭐</div>
+      <div style="font-size:26px;font-weight:900;color:#7c3aed;" id="finalScore">0</div>
+      <div style="font-size:14px;color:#6d28d9;margin-bottom:10px;">puntos ganados</div>
+      <div class="stars-row" id="finalStars">
+        <span style="font-size:32px;">⭐</span><span style="font-size:32px;">⭐</span><span style="font-size:32px;">⭐</span><span style="font-size:32px;">⭐</span><span style="font-size:32px;">⭐</span>
+      </div>
+      <div style="font-size:15px;font-weight:800;color:#ec4899;margin-top:10px;" id="finalMsg">¡Excelente trabajo!</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📚</span><div class="card-title">Repaso: Las 12 expresiones aprendidas</div></div>
+      <div id="finalVocabReview"></div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">
+      <div class="card-header"><span class="card-icon">💪</span><div class="card-title" style="color:#166534;">¡Para practicar en casa!</div></div>
+      <div style="font-size:13px;color:#166534;line-height:1.9;">
+        ✅ Repite las palabras en voz alta todos los días.<br>
+        ✅ Cuando hagas tu rutina, dila en inglés (¡en voz alta!).<br>
+        ✅ Dibuja tu rutina y escribe las palabras en inglés.<br>
+        ✅ Enséñale las palabras a alguien de tu familia.<br>
+        ✅ Escucha las pronunciaciones otra vez antes de dormir.
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:18px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+      <button class="btn btn-primary" onclick="showPage('home')">🏠 Ir al inicio</button>
+      <button class="btn btn-green" onclick="showPage('games')">🎮 Jugar otra vez</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const vocab = [
+  { eng: "Wake up", esp: "Despertarse", emoji: "⏰", phonetic: "/weɪk ʌp/", color: "#ede9fe" },
+  { eng: "Get up", esp: "Levantarse", emoji: "🛏️", phonetic: "/ɡɛt ʌp/", color: "#fce7f3" },
+  { eng: "Have a shower", esp: "Ducharse", emoji: "🚿", phonetic: "/hæv ə ˈʃaʊ.ər/", color: "#dceeff" },
+  { eng: "Wash", esp: "Lavarse", emoji: "🧼", phonetic: "/wɒʃ/", color: "#d4f7e5" },
+  { eng: "Get dressed", esp: "Vestirse", emoji: "👕", phonetic: "/ɡɛt drɛst/", color: "#fef9c3" },
+  { eng: "Put on", esp: "Ponerse (ropa)", emoji: "🧥", phonetic: "/pʊt ɒn/", color: "#ffe8d4" },
+  { eng: "Take off", esp: "Quitarse (ropa)", emoji: "👟", phonetic: "/teɪk ɒf/", color: "#ffe0f0" },
+  { eng: "Get undressed", esp: "Desvestirse", emoji: "🩲", phonetic: "/ɡɛt ʌnˈdrɛst/", color: "#eedcff" },
+  { eng: "Go to school", esp: "Ir al colegio", emoji: "🏫", phonetic: "/ɡoʊ tə skuːl/", color: "#d0fff4" },
+  { eng: "Catch the bus", esp: "Tomar el bus", emoji: "🚌", phonetic: "/kætʃ ðə bʌs/", color: "#dcfce7" },
+  { eng: "Do homework", esp: "Hacer la tarea", emoji: "📝", phonetic: "/duː ˈhoʊm.wɜːrk/", color: "#fce7f3" },
+  { eng: "Go to bed", esp: "Irse a dormir", emoji: "🛌", phonetic: "/ɡoʊ tə bɛd/", color: "#ede9fe" },
+];
+
+const examplesMorning = [
+  { eng: "I wake up at 7 o'clock.", esp: "Me despierto a las 7 en punto.", key: 0 },
+  { eng: "I get up and have a shower.", esp: "Me levanto y me ducho.", key: 2 },
+  { eng: "I wash my face and hands.", esp: "Me lavo la cara y las manos.", key: 3 },
+  { eng: "I get dressed and put on my shoes.", esp: "Me visto y me pongo los zapatos.", key: 4 },
+];
+const examplesDay = [
+  { eng: "I catch the bus to go to school.", esp: "Tomo el bus para ir al colegio.", key: 9 },
+  { eng: "I go to school every day.", esp: "Voy al colegio todos los días.", key: 8 },
+  { eng: "I do my homework in the afternoon.", esp: "Hago mis tareas por la tarde.", key: 10 },
+];
+const examplesNight = [
+  { eng: "I take off my shoes.", esp: "Me quito los zapatos.", key: 6 },
+  { eng: "I get undressed and have a shower.", esp: "Me desvisto y me ducho.", key: 7 },
+  { eng: "I go to bed at 9 o'clock.", esp: "Me voy a dormir a las 9.", key: 11 },
+];
+
+// ============================================================
+// TTS PRONUNCIATION
+// ============================================================
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.82;
+  u.pitch = 1.1;
+  window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const map = {home:0,vocab:1,games:2,writing:3,final:4};
+  if (map[id] !== undefined) document.querySelectorAll('.nav-btn')[map[id]].classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'final') updateFinalScore();
+}
+
+// ============================================================
+// VOCAB RENDER
+// ============================================================
+function renderVocab() {
+  const grid = document.getElementById('vocabGrid');
+  grid.innerHTML = '';
+  vocab.forEach((v, i) => {
+    const d = document.createElement('div');
+    d.className = 'vocab-card';
+    d.style.background = `linear-gradient(135deg, ${v.color}, white)`;
+    d.innerHTML = `
+      <span class="vocab-emoji">${v.emoji}</span>
+      <div class="vocab-eng">${v.eng}</div>
+      <div class="vocab-esp">${v.esp}</div>
+      <div style="font-size:10px;color:#9ca3af;margin-top:2px;">${v.phonetic}</div>
+      <button class="vocab-play-btn" onclick="event.stopPropagation();speakCard(this,'${v.eng}')">🔊</button>
+    `;
+    d.onclick = () => { speak(v.eng); d.classList.add('playing'); setTimeout(()=>d.classList.remove('playing'),600); };
+    grid.appendChild(d);
+  });
+
+  renderExampleGroup('examplesMorning', examplesMorning);
+  renderExampleGroup('examplesDay', examplesDay);
+  renderExampleGroup('examplesNight', examplesNight);
+}
+
+function speakCard(btn, text) {
+  speak(text);
+  const card = btn.closest('.vocab-card');
+  if (card) { card.classList.add('playing'); setTimeout(()=>card.classList.remove('playing'),600); }
+}
+
+function renderExampleGroup(containerId, examples) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  examples.forEach(ex => {
+    const d = document.createElement('div');
+    d.className = 'example-row';
+    d.innerHTML = `
+      <span class="emoji-big">${vocab[ex.key].emoji}</span>
+      <div>
+        <div class="example-eng">${ex.eng}</div>
+        <div class="example-esp">${ex.esp}</div>
+      </div>
+      <button class="play-mini" onclick="speak('${ex.eng.replace(/'/g,"\\'")}')">🔊</button>
+    `;
+    c.appendChild(d);
+  });
+}
+
+// ============================================================
+// GAME 1: MATCH
+// ============================================================
+let matchSelected = null;
+let matchScore = 0;
+const matchPairs = [
+  { eng: "Wake up", esp: "Despertarse" },
+  { eng: "Have a shower", esp: "Ducharse" },
+  { eng: "Get dressed", esp: "Vestirse" },
+  { eng: "Catch the bus", esp: "Tomar el bus" },
+  { eng: "Do homework", esp: "Hacer la tarea" },
+  { eng: "Go to bed", esp: "Irse a dormir" },
+];
+
+function renderMatch() {
+  matchSelected = null; matchScore = 0;
+  document.getElementById('matchScore').textContent = '0';
+  const engCol = document.getElementById('matchEngCol');
+  const espCol = document.getElementById('matchEspCol');
+  engCol.innerHTML = ''; espCol.innerHTML = '';
+
+  const shuffledEsp = [...matchPairs].sort(()=>Math.random()-0.5);
+  matchPairs.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'match-item match-eng';
+    d.dataset.eng = p.eng;
+    d.dataset.type = 'eng';
+    d.innerHTML = p.eng + ' <button style="background:none;border:none;cursor:pointer;font-size:11px;" onclick="event.stopPropagation();speak(\'' + p.eng + '\')">🔊</button>';
+    d.onclick = () => matchClick(d);
+    engCol.appendChild(d);
+  });
+  shuffledEsp.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'match-item match-esp';
+    d.dataset.esp = p.esp;
+    d.dataset.eng = p.eng;
+    d.dataset.type = 'esp';
+    d.textContent = p.esp;
+    d.onclick = () => matchClick(d);
+    espCol.appendChild(d);
+  });
+}
+
+function matchClick(el) {
+  if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+  if (matchSelected.dataset.type === el.dataset.type) {
+    matchSelected.classList.remove('selected');
+    matchSelected = el;
+    el.classList.add('selected');
+    return;
+  }
+  const engEl = matchSelected.dataset.type === 'eng' ? matchSelected : el;
+  const espEl = matchSelected.dataset.type === 'esp' ? matchSelected : el;
+  if (engEl.dataset.eng === espEl.dataset.eng) {
+    engEl.classList.add('correct'); espEl.classList.add('correct');
+    engEl.classList.remove('selected');
+    matchScore++;
+    document.getElementById('matchScore').textContent = matchScore;
+    addPoints(5);
+  } else {
+    engEl.classList.add('wrong'); espEl.classList.add('wrong');
+    setTimeout(()=>{ engEl.classList.remove('wrong','selected'); espEl.classList.remove('wrong','selected'); },700);
+  }
+  matchSelected = null;
+}
+
+function resetMatch() { renderMatch(); }
+
+// ============================================================
+// GAME 2: BUBBLE POP
+// ============================================================
+const bubbleTargets = [
+  { esp: "🛏️ Levantarse", eng: "Get up" },
+  { esp: "🧼 Lavarse", eng: "Wash" },
+  { esp: "👕 Vestirse", eng: "Get dressed" },
+  { esp: "🚌 Tomar el bus", eng: "Catch the bus" },
+  { esp: "👟 Quitarse la ropa", eng: "Take off" },
+  { esp: "🛌 Irse a dormir", eng: "Go to bed" },
+];
+let bubbleIdx = 0, bubbleScore = 0;
+const bubbleColors = ["#ede9fe","#fce7f3","#dceeff","#d4f7e5","#fef9c3","#ffe8d4","#d0fff4","#dcfce7"];
+
+function renderBubble() {
+  bubbleIdx = 0; bubbleScore = 0;
+  document.getElementById('bubbleScore').textContent = '0';
+  showNextBubble();
+}
+
+function showNextBubble() {
+  if (bubbleIdx >= bubbleTargets.length) {
+    document.getElementById('bubbleTarget').textContent = '🎉 ¡Completaste todas las burbujas!';
+    document.getElementById('bubbleContainer').innerHTML = '<div style="text-align:center;padding:20px;font-size:15px;font-weight:800;color:#7c3aed;">🎉 ¡Excelente trabajo!</div>';
+    return;
+  }
+  const target = bubbleTargets[bubbleIdx];
+  document.getElementById('bubbleTarget').textContent = '¿Cuál es en inglés? → ' + target.esp;
+
+  const allWords = vocab.map(v=>v.eng);
+  const options = [target.eng];
+  const others = allWords.filter(w=>w!==target.eng).sort(()=>Math.random()-0.5).slice(0,5);
+  options.push(...others);
+  options.sort(()=>Math.random()-0.5);
+
+  const container = document.getElementById('bubbleContainer');
+  container.innerHTML = '';
+  options.forEach((word, i) => {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.style.background = bubbleColors[i % bubbleColors.length];
+    b.style.color = '#374151';
+    b.style.animationDuration = (2.5 + Math.random()*2) + 's';
+    b.textContent = word;
+    b.onclick = () => {
+      if (word === target.eng) {
+        b.classList.add('popped');
+        bubbleScore++;
+        document.getElementById('bubbleScore').textContent = bubbleScore;
+        addPoints(5);
+        bubbleIdx++;
+        setTimeout(showNextBubble, 400);
+      } else {
+        b.style.background = '#fee2e2';
+        b.style.color = '#991b1b';
+        setTimeout(()=>{ b.style.background = bubbleColors[i%bubbleColors.length]; b.style.color='#374151'; },500);
+      }
+    };
+    container.appendChild(b);
+  });
+}
+
+function resetBubble() { renderBubble(); }
+
+// ============================================================
+// GAME 3: FILL BLANKS
+// ============================================================
+const fillData = [
+  { template: 'I ___ at 6:30 in the morning.', answer: 'wake up', esp: '(Yo me despierto a las 6:30 de la mañana.)' },
+  { template: 'Every morning I ___ and wash my face.', answer: 'get up', esp: '(Cada mañana me levanto y me lavo la cara.)' },
+  { template: 'I ___ before breakfast.', answer: 'have a shower', esp: '(Me ducho antes del desayuno.)' },
+  { template: 'I ___ my uniform for school.', answer: 'get dressed', esp: '(Me visto con mi uniforme para el colegio.)' },
+  { template: 'I ___ to go to school.', answer: 'catch the bus', esp: '(Tomo el bus para ir al colegio.)' },
+  { template: 'In the afternoon, I ___.', answer: 'do homework', esp: '(En la tarde, hago la tarea.)' },
+  { template: 'At night, I ___ and sleep.', answer: 'go to bed', esp: '(En la noche, me voy a dormir y duermo.)' },
+  { template: 'I ___ my shoes when I arrive home.', answer: 'take off', esp: '(Me quito los zapatos cuando llego a casa.)' },
+];
+const fillBankWords = ['wake up','get up','have a shower','get dressed','catch the bus','do homework','go to bed','take off'];
+
+function renderFill() {
+  const bank = document.getElementById('fillWordBank');
+  bank.innerHTML = '<span style="font-size:12px;font-weight:800;color:#6d28d9;margin-right:8px;">🗒️ Banco de palabras:</span>';
+  fillBankWords.forEach(w => {
+    const chip = document.createElement('span');
+    chip.className = 'word-chip';
+    chip.textContent = w;
+    chip.onclick = () => {
+      const focused = document.querySelector('.blank-input:focus');
+      if (focused) focused.value = w;
+    };
+    bank.appendChild(chip);
+  });
+
+  const container = document.getElementById('fillSentences');
+  container.innerHTML = '';
+  fillData.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'blank-sentence';
+    const parts = item.template.split('___');
+    d.innerHTML = `<span class="sentence-num">${i+1}.</span>${parts[0]}<input class="blank-input" id="fill-${i}" type="text" placeholder="..." autocomplete="off" spellcheck="false">${parts[1]}<br><span style="font-size:11px;color:#9ca3af;">${item.esp}</span>`;
+    container.appendChild(d);
+  });
+  document.getElementById('fillResult').textContent = '';
+}
+
+function checkFill() {
+  let correct = 0;
+  fillData.forEach((item, i) => {
+    const input = document.getElementById('fill-' + i);
+    const val = input.value.trim().toLowerCase();
+    input.classList.remove('correct-input','wrong-input');
+    if (val === item.answer.toLowerCase()) {
+      input.classList.add('correct-input');
+      correct++;
+    } else if (val !== '') {
+      input.classList.add('wrong-input');
+    }
+  });
+  addPoints(correct * 3);
+  document.getElementById('fillResult').textContent = `✅ Correctas: ${correct} de ${fillData.length}`;
+}
+
+function resetFill() { renderFill(); }
+
+// ============================================================
+// GAME 4: SORT
+// ============================================================
+const sortCorrectOrder = [
+  { eng: "Wake up", esp: "Despertarse", emoji: "⏰" },
+  { eng: "Get up", esp: "Levantarse", emoji: "🛏️" },
+  { eng: "Have a shower", esp: "Ducharse", emoji: "🚿" },
+  { eng: "Get dressed", esp: "Vestirse", emoji: "👕" },
+  { eng: "Catch the bus", esp: "Tomar el bus", emoji: "🚌" },
+  { eng: "Go to school", esp: "Ir al colegio", emoji: "🏫" },
+  { eng: "Do homework", esp: "Hacer la tarea", emoji: "📝" },
+  { eng: "Get undressed", esp: "Desvestirse", emoji: "🩲" },
+  { eng: "Go to bed", esp: "Irse a dormir", emoji: "🛌" },
+];
+let dragSrc = null;
+
+function renderSort() {
+  const list = document.getElementById('sortList');
+  list.innerHTML = '';
+  const shuffled = [...sortCorrectOrder].sort(()=>Math.random()-0.5);
+  shuffled.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className = 'sort-item';
+    li.draggable = true;
+    li.dataset.key = item.eng;
+    li.innerHTML = `<span class="sort-number">${i+1}</span><span class="sort-emoji">${item.emoji}</span><span>${item.eng}</span><span style="font-size:11px;color:#9ca3af;margin-left:auto;">${item.esp}</span><button style="background:none;border:none;cursor:pointer;font-size:11px;" onclick="event.stopPropagation();speak('${item.eng}')">🔊</button>`;
+    li.addEventListener('dragstart', e => { dragSrc = li; li.classList.add('dragging'); });
+    li.addEventListener('dragend', () => { li.classList.remove('dragging'); renumberSort(); });
+    li.addEventListener('dragover', e => { e.preventDefault(); list.insertBefore(dragSrc, li); });
+    list.appendChild(li);
+  });
+  document.getElementById('sortResult').textContent = '';
+}
+
+function renumberSort() {
+  document.querySelectorAll('#sortList .sort-number').forEach((n,i) => n.textContent = i+1);
+}
+
+function checkSort() {
+  const items = document.querySelectorAll('#sortList .sort-item');
+  let correct = 0;
+  items.forEach((item, i) => {
+    if (item.dataset.key === sortCorrectOrder[i].eng) correct++;
+  });
+  addPoints(correct * 2);
+  document.getElementById('sortResult').textContent = `✅ ${correct} de ${sortCorrectOrder.length} en orden correcto!`;
+}
+
+function resetSort() { renderSort(); }
+
+// ============================================================
+// GAME 5: TRUE/FALSE
+// ============================================================
+const tfData = [
+  { sentence: "I wake up in the morning.", answer: true, feedback: "¡Correcto! Nos despertamos en la mañana." },
+  { sentence: "I catch the bus to go to the beach.", answer: false, feedback: "Falso: tomamos el bus para ir al COLEGIO (go to school), no a la playa." },
+  { sentence: "I have a shower to get clean.", answer: true, feedback: "¡Correcto! Nos duchamos para estar limpios." },
+  { sentence: "I go to bed in the morning.", answer: false, feedback: "Falso: nos vamos a dormir por la NOCHE, no en la mañana." },
+  { sentence: "I get dressed before going to school.", answer: true, feedback: "¡Correcto! Nos vestimos antes de ir al colegio." },
+  { sentence: "I do homework in my sleep.", answer: false, feedback: "Falso: hacemos la tarea cuando estamos DESPIERTOS, ¡no durmiendo!" },
+];
+let tfScore = 0;
+
+function renderTF() {
+  tfScore = 0; document.getElementById('tfScore').textContent = '0';
+  const c = document.getElementById('tfCards');
+  c.innerHTML = '';
+  tfData.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'tf-card';
+    d.innerHTML = `
+      <div class="tf-question">${i+1}. ¿Es correcta esta oración en inglés?</div>
+      <div class="tf-sentence">"${item.sentence}"</div>
+      <div class="tf-btns">
+        <button class="tf-btn tf-true" onclick="checkTF(${i}, true, this, ${item.answer})">✅ TRUE (Verdadero)</button>
+        <button class="tf-btn tf-false" onclick="checkTF(${i}, false, this, ${item.answer})">❌ FALSE (Falso)</button>
+      </div>
+      <div id="tf-feedback-${i}" class="tf-feedback" style="display:none;"></div>
+    `;
+    c.appendChild(d);
+  });
+}
+
+function checkTF(idx, userAnswer, btn, correct) {
+  const card = btn.closest('.tf-card');
+  const btns = card.querySelectorAll('.tf-btn');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('tf-feedback-' + idx);
+  if (userAnswer === correct) {
+    btn.classList.add('answered-correct');
+    fb.className = 'tf-feedback good';
+    fb.textContent = '✅ ' + tfData[idx].feedback;
+    tfScore++; document.getElementById('tfScore').textContent = tfScore;
+    addPoints(5);
+  } else {
+    btn.classList.add('answered-wrong');
+    btns.forEach(b => { if (b !== btn) b.classList.add('answered-dim'); });
+    fb.className = 'tf-feedback bad';
+    fb.textContent = '❌ ' + tfData[idx].feedback;
+  }
+  fb.style.display = 'block';
+}
+
+function resetTF() { renderTF(); }
+
+// ============================================================
+// GAME 6: MULTIPLE CHOICE
+// ============================================================
+const mcData = [
+  { emoji: "⏰😴➡️😊", question: "¿Qué hace? El despertador suena y la persona abre los ojos.", answer: "Wake up", options: ["Wake up", "Go to bed", "Get dressed", "Wash"] },
+  { emoji: "🚿💦🧴", question: "¿Qué hace? La persona está bajo el agua con jabón.", answer: "Have a shower", options: ["Have a shower", "Wash your hands", "Go to bed", "Get up"] },
+  { emoji: "👕👖🧦", question: "¿Qué hace? La persona pone ropa en su cuerpo por la mañana.", answer: "Get dressed", options: ["Take off", "Get undressed", "Get dressed", "Put on shoes only"] },
+  { emoji: "🚌🏃‍♂️", question: "¿Qué hace? La persona corre para subirse al autobús.", answer: "Catch the bus", options: ["Go to school", "Catch the bus", "Wake up", "Do homework"] },
+  { emoji: "📝✏️📚", question: "¿Qué hace? La persona está en casa haciendo ejercicios del colegio.", answer: "Do homework", options: ["Go to school", "Wake up", "Do homework", "Wash"] },
+  { emoji: "🛌🌙😴", question: "¿Qué hace? Es de noche y la persona se mete en la cama para dormir.", answer: "Go to bed", options: ["Wake up", "Get up", "Go to school", "Go to bed"] },
+];
+let mcScore = 0;
+
+function renderMC() {
+  mcScore = 0; document.getElementById('mcScore').textContent = '0';
+  const c = document.getElementById('mcCards');
+  c.innerHTML = '';
+  mcData.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'mc-question-block';
+    const shuffledOpts = [...item.options].sort(()=>Math.random()-0.5);
+    let optsHTML = shuffledOpts.map(opt =>
+      `<div class="mc-opt" onclick="checkMC(this,'${opt}','${item.answer}',${i})">${opt}</div>`
+    ).join('');
+    d.innerHTML = `
+      <div class="mc-img">${item.emoji}</div>
+      <div class="mc-q">${i+1}. ${item.question}</div>
+      <div class="mc-options" id="mc-opts-${i}">${optsHTML}</div>
+    `;
+    c.appendChild(d);
+  });
+}
+
+function checkMC(el, chosen, correct, idx) {
+  const container = document.getElementById('mc-opts-' + idx);
+  container.querySelectorAll('.mc-opt').forEach(o => o.style.pointerEvents='none');
+  if (chosen === correct) {
+    el.classList.add('mc-correct');
+    mcScore++; document.getElementById('mcScore').textContent = mcScore;
+    addPoints(5);
+  } else {
+    el.classList.add('mc-wrong');
+  }
+}
+
+function resetMC() { renderMC(); }
+
+// ============================================================
+// GAME 7: SCRAMBLE
+// ============================================================
+const scrambleData = [
+  { word: "GET UP", clue: "Levantarse de la cama en la mañana 🛏️" },
+  { word: "WAKE UP", clue: "Abrir los ojos al escuchar el despertador ⏰" },
+  { word: "WASH", clue: "Limpiarse con agua y jabón 🧼" },
+  { word: "PUT ON", clue: "Colocarse la ropa en el cuerpo 👕" },
+  { word: "TAKE OFF", clue: "Quitarse los zapatos o la ropa 👟" },
+  { word: "GO TO BED", clue: "Meterse a la cama para dormir 🛌" },
+];
+
+function scrambleWord(w) {
+  const arr = w.split('');
+  for (let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  const s = arr.join('');
+  return s === w ? scrambleWord(w) : s;
+}
+
+let scrambleScore = 0;
+
+function renderScramble() {
+  scrambleScore = 0; document.getElementById('scrambleScore').textContent = '0';
+  const c = document.getElementById('scrambleCards');
+  c.innerHTML = '';
+  scrambleData.forEach((item, i) => {
+    const scrambled = scrambleWord(item.word);
+    const d = document.createElement('div');
+    d.className = 'blank-sentence';
+    d.style.marginBottom = '12px';
+    d.innerHTML = `
+      <div style="font-size:11px;font-weight:700;color:#7c3aed;margin-bottom:4px;">${i+1}. ${item.clue}</div>
+      <div style="font-size:18px;font-weight:900;color:#ec4899;letter-spacing:4px;font-family:monospace;margin-bottom:6px;">${scrambled}</div>
+      <input class="blank-input" id="scr-${i}" style="width:140px;" type="text" placeholder="Escribe aquí..." autocomplete="off" spellcheck="false">
+      <button class="btn btn-sm btn-green" style="margin-left:8px;padding:5px 12px;" onclick="checkOneScramble(${i},'${item.word}')">✅</button>
+      <span id="scr-result-${i}" style="font-size:12px;margin-left:6px;font-weight:700;"></span>
+    `;
+    c.appendChild(d);
+  });
+}
+
+function checkOneScramble(i, correct) {
+  const input = document.getElementById('scr-'+i);
+  const result = document.getElementById('scr-result-'+i);
+  const val = input.value.trim().toUpperCase();
+  input.classList.remove('correct-input','wrong-input');
+  if (val === correct) {
+    input.classList.add('correct-input');
+    result.textContent = '✅ ¡Correcto!';
+    result.style.color = '#166534';
+    scrambleScore++;
+    document.getElementById('scrambleScore').textContent = scrambleScore;
+    addPoints(5);
+    input.disabled = true;
+  } else {
+    input.classList.add('wrong-input');
+    result.textContent = '❌ Inténtalo de nuevo';
+    result.style.color = '#991b1b';
+  }
+}
+
+function resetScramble() { renderScramble(); }
+
+// ============================================================
+// WRITING PAGE
+// ============================================================
+const translateData = [
+  { esp: "1. Me despierto a las 7.", placeholder: "I _____ at 7." },
+  { esp: "2. Me ducho por la mañana.", placeholder: "I _____ in the morning." },
+  { esp: "3. Me visto para ir al colegio.", placeholder: "I _____ to go to school." },
+  { esp: "4. Tomo el bus.", placeholder: "I _____." },
+  { esp: "5. Hago mi tarea en casa.", placeholder: "I _____ at home." },
+  { esp: "6. Me voy a dormir a las 9.", placeholder: "I _____ at 9." },
+];
+
+function renderWriting() {
+  const c = document.getElementById('translateExercises');
+  c.innerHTML = '';
+  translateData.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.style.marginBottom = '12px';
+    d.innerHTML = `
+      <div style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:5px;">${item.esp}</div>
+      <textarea class="writing-textarea" style="min-height:50px;" placeholder="${item.placeholder}&#10;Escribe la traducción completa aquí..."></textarea>
+    `;
+    c.appendChild(d);
+  });
+
+  const buildData = [
+    { words: ["I", "wake", "up", "at", "6:00"], hint: "Pista: me despierto a las 6:00" },
+    { words: ["She", "goes", "to", "school", "every", "day"], hint: "Pista: ella va al colegio todos los días" },
+    { words: ["He", "does", "his", "homework", "at", "home"], hint: "Pista: él hace su tarea en casa" },
+    { words: ["They", "catch", "the", "bus", "in", "the", "morning"], hint: "Pista: ellos toman el bus en la mañana" },
+  ];
+  const bc = document.getElementById('buildSentences');
+  bc.innerHTML = '';
+  buildData.forEach((item, i) => {
+    const scrambledWords = [...item.words].sort(()=>Math.random()-0.5);
+    const d = document.createElement('div');
+    d.style.marginBottom = '14px';
+    const wChips = scrambledWords.map(w => `<span class="word-chip" style="cursor:default;background:#4a90e2;">${w}</span>`).join(' ');
+    d.innerHTML = `
+      <div style="font-size:12px;color:#9ca3af;margin-bottom:4px;">${item.hint}</div>
+      <div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:5px;">${wChips}</div>
+      <textarea class="writing-textarea" id="build-${i}" style="min-height:50px;" placeholder="Escribe la oración ordenada aquí..."></textarea>
+    `;
+    bc.appendChild(d);
+  });
+}
+
+const buildAnswers = [
+  "I wake up at 6:00",
+  "She goes to school every day",
+  "He does his homework at home",
+  "They catch the bus in the morning"
+];
+
+function checkBuild() {
+  let correct = 0;
+  buildAnswers.forEach((ans, i) => {
+    const input = document.getElementById('build-'+i);
+    if (input && input.value.trim().toLowerCase().replace(/[.,!?]/g,'') === ans.toLowerCase()) {
+      correct++;
+      input.style.borderColor = '#22c55e';
+    } else if (input && input.value.trim()) {
+      input.style.borderColor = '#ef4444';
+    }
+  });
+  addPoints(correct * 5);
+  document.getElementById('buildResult').textContent = `✅ Oraciones correctas: ${correct} de ${buildAnswers.length}`;
+}
+
+// ============================================================
+// SCORING
+// ============================================================
+let totalPoints = 0;
+
+function addPoints(pts) {
+  totalPoints += pts;
+  document.getElementById('totalScore').textContent = totalPoints;
+  updateStars();
+}
+
+function updateStars() {
+  const stars = document.querySelectorAll('#totalStars .star');
+  const levels = [10, 30, 60, 100, 150];
+  stars.forEach((s, i) => {
+    if (totalPoints >= levels[i]) s.classList.add('lit');
+  });
+}
+
+function updateFinalScore() {
+  document.getElementById('finalScore').textContent = totalPoints;
+  const stars = document.querySelectorAll('#finalStars span');
+  const levels = [10, 30, 60, 100, 150];
+  stars.forEach((s, i) => {
+    if (totalPoints < levels[i]) { s.style.opacity = '0.25'; s.style.filter = 'grayscale(1)'; }
+    else { s.style.opacity = '1'; s.style.filter = 'none'; }
+  });
+  let msg, emoji;
+  if (totalPoints >= 150) { msg = "¡Eres una superestrella del inglés! 🌟"; emoji = "🏆"; }
+  else if (totalPoints >= 100) { msg = "¡Excelente trabajo! ¡Casi perfecto!"; emoji = "🥇"; }
+  else if (totalPoints >= 60) { msg = "¡Muy bien! ¡Sigue practicando!"; emoji = "🥈"; }
+  else if (totalPoints >= 30) { msg = "¡Bien hecho! ¡Puedes mejorar más!"; emoji = "🥉"; }
+  else { msg = "¡Sigue intentándolo, tú puedes!"; emoji = "💪"; }
+  document.getElementById('finalMsg').textContent = msg;
+  document.getElementById('finalEmoji').textContent = emoji;
+
+  const rv = document.getElementById('finalVocabReview');
+  rv.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">';
+  vocab.forEach(v => {
+    rv.innerHTML += `<div style="background:#f5f3ff;border-radius:10px;padding:8px;text-align:center;">
+      <div style="font-size:20px;">${v.emoji}</div>
+      <div style="font-size:12px;font-weight:800;color:#5b21b6;">${v.eng}</div>
+      <div style="font-size:10px;color:#7c3aed;">${v.esp}</div>
+      <button style="background:#7c3aed;color:#fff;border:none;border-radius:20px;padding:2px 8px;font-size:10px;cursor:pointer;margin-top:3px;" onclick="speak('${v.eng}')">🔊</button>
+    </div>`;
+  });
+  rv.innerHTML += '</div>';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  renderVocab();
+  renderMatch();
+  renderBubble();
+  renderFill();
+  renderSort();
+  renderTF();
+  renderMC();
+  renderScramble();
+  renderWriting();
+});
+</script>
+</body>
+</html>
